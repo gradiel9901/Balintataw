@@ -1,0 +1,208 @@
+[
+  {
+    "slug": "arcane-ale",
+    "name": "Arcane Ale",
+    "category": "Games",
+    "cover": "assets/images/Projects/Game Hub/Arcane Ale.png",
+    "images": [
+      "assets/images/Projects/Game Hub/Arcane Ale.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Arcane Ale/ScreenShots/Screenshot 2026-04-08 124948.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Arcane Ale/ScreenShots/Screenshot 2026-04-08 125002.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Arcane Ale/ScreenShots/Screenshot 2026-04-08 125024.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Arcane Ale/ScreenShots/Screenshot 2026-04-08 125047.png"
+    ],
+    "video": "assets/images/Projects/Game Hub/PopUp Window/Arcane Ale/Gameplay.mp4"
+  },
+  {
+    "slug": "defuse-the-maze",
+    "name": "Defuse the Maze",
+    "category": "Games",
+    "cover": "assets/images/Projects/Game Hub/Defuse the Maze.png",
+    "images": [
+      "assets/images/Projects/Game Hub/Defuse the Maze.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Defuse the Maze/ScreenShots/Screenshot 2026-04-08 124853.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Defuse the Maze/ScreenShots/Screenshot 2026-04-08 124911.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Defuse the Maze/ScreenShots/Screenshot 2026-04-08 124923.png"
+    ],
+    "video": "assets/images/Projects/Game Hub/PopUp Window/Defuse the Maze/GamePlay.mp4"
+  },
+  {
+    "slug": "mask-a-raid",
+    "name": "Mask-A-Raid",
+    "category": "Games",
+    "cover": "assets/images/Projects/Game Hub/Mask-A-Raid.png",
+    "images": [
+      "assets/images/Projects/Game Hub/Mask-A-Raid.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Mask-A-Raid/ScreenShots/Screenshot 2026-04-08 124705.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Mask-A-Raid/ScreenShots/Screenshot 2026-04-08 124723.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Mask-A-Raid/ScreenShots/Screenshot 2026-04-08 124756.png",
+      "assets/images/Projects/Game Hub/PopUp Window/Mask-A-Raid/ScreenShots/Screenshot 2026-04-08 124825.png"
+    ],
+    "video": "assets/images/Projects/Game Hub/PopUp Window/Mask-A-Raid/Gameplay.mp4"
+  },
+  {
+    "slug": "questy",
+    "name": "QUESTY",
+    "category": "Games",
+    "cover": "assets/images/Projects/Game Hub/QUESTY.png",
+    "images": [
+      "assets/images/Projects/Game Hub/QUESTY.png",
+      "assets/images/Projects/Game Hub/PopUp Window/QUESTY/ScreenShots/Screenshot 2026-04-08 124542.png",
+      "assets/images/Projects/Game Hub/PopUp Window/QUESTY/ScreenShots/Screenshot 2026-04-08 124547.png",
+      "assets/images/Projects/Game Hub/PopUp Window/QUESTY/ScreenShots/Screenshot 2026-04-08 124607.png",
+      "assets/images/Projects/Game Hub/PopUp Window/QUESTY/ScreenShots/Screenshot 2026-04-08 124618.png",
+      "assets/images/Projects/Game Hub/PopUp Window/QUESTY/ScreenShots/Screenshot 2026-04-08 124639.png"
+    ],
+    "video": "assets/images/Projects/Game Hub/PopUp Window/QUESTY/Gameplay.mp4"
+  },
+  {
+    "slug": "the-apothecarys-tavern",
+    "name": "The Apothecary's Tavern",
+    "category": "Games",
+    "cover": "assets/images/Projects/Game Hub/The Apothecary's Tavern.png",
+    "images": [
+      "assets/images/Projects/Game Hub/The Apothecary's Tavern.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125353.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125402.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125413.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125429.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125449.png",
+      "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/ScreenShots/Screenshot 2026-04-08 125516.png"
+    ],
+    "video": "assets/images/Projects/Game Hub/PopUp Window/The Apothecary's Tavern/Gameplay.mp4"
+  },
+  {
+    "slug": "apollos-arrow",
+    "name": "Apollo's Arrow",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Videos/Apollos Arrow.mp4",
+    "images": [
+      "assets/images/Projects/3D Dimension/Videos/Apollos Arrow.mp4"
+    ],
+    "video": "assets/images/Projects/3D Dimension/Videos/Apollos Arrow.mp4"
+  },
+  {
+    "slug": "destruction",
+    "name": "Destruction System",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Videos/Destruction.mp4",
+    "images": [
+      "assets/images/Projects/3D Dimension/Videos/Destruction.mp4"
+    ],
+    "video": "assets/images/Projects/3D Dimension/Videos/Destruction.mp4"
+  },
+  {
+    "slug": "fallen-city",
+    "name": "Fallen City",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Videos/Fallen City.mp4",
+    "images": [
+      "assets/images/Projects/3D Dimension/Videos/Fallen City.mp4"
+    ],
+    "video": "assets/images/Projects/3D Dimension/Videos/Fallen City.mp4"
+  },
+  {
+    "slug": "gemini",
+    "name": "Gemini",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Images/Gemini.png",
+    "images": [
+      "assets/images/Projects/3D Dimension/Images/Gemini.png"
+    ],
+    "video": "assets/images/Projects/3D Dimension/Videos/Gemini.mp4"
+  },
+  {
+    "slug": "the-king",
+    "name": "The King",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Images/King.png",
+    "images": [
+      "assets/images/Projects/3D Dimension/Images/King.png"
+    ],
+    "video": "assets/images/Projects/3D Dimension/Videos/The King.mp4"
+  },
+  {
+    "slug": "second-coming-of-greed",
+    "name": "Second Coming of Greed",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Images/Second coming of Greed.png",
+    "images": [
+      "assets/images/Projects/3D Dimension/Images/Second coming of Greed.png"
+    ]
+  },
+  {
+    "slug": "the-forest",
+    "name": "The Forest Environment",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Images/The Forest.jpg",
+    "images": [
+      "assets/images/Projects/3D Dimension/Images/The Forest.jpg"
+    ]
+  },
+  {
+    "slug": "tree-of-life",
+    "name": "Tree of Life",
+    "category": "Systems",
+    "cover": "assets/images/Projects/3D Dimension/Images/Tree of Life.png",
+    "images": [
+      "assets/images/Projects/3D Dimension/Images/Tree of Life.png"
+    ]
+  },
+  {
+    "slug": "mage-eyeofthestorm",
+    "name": "Mage: Eye of the Storm",
+    "category": "Shaders",
+    "cover": "assets/images/Projects/Skill VFX/Mage_EyeOfTheStorm.mp4",
+    "images": [
+      "assets/images/Projects/Skill VFX/Mage_EyeOfTheStorm.mp4"
+    ],
+    "video": "assets/images/Projects/Skill VFX/Mage_EyeOfTheStorm.mp4"
+  },
+  {
+    "slug": "mage-flametornado",
+    "name": "Mage: Flame Tornado",
+    "category": "Shaders",
+    "cover": "assets/images/Projects/Skill VFX/Mage_FlameTornado.mp4",
+    "images": [
+      "assets/images/Projects/Skill VFX/Mage_FlameTornado.mp4"
+    ],
+    "video": "assets/images/Projects/Skill VFX/Mage_FlameTornado.mp4"
+  },
+  {
+    "slug": "mage-frostvortex",
+    "name": "Mage: Frost Vortex",
+    "category": "Shaders",
+    "cover": "assets/images/Projects/Skill VFX/Mage_FrostVortex.mp4",
+    "images": [
+      "assets/images/Projects/Skill VFX/Mage_FrostVortex.mp4"
+    ],
+    "video": "assets/images/Projects/Skill VFX/Mage_FrostVortex.mp4"
+  },
+  {
+    "slug": "cat-in-a-box",
+    "name": "Cat In A Box",
+    "category": "Experiments",
+    "cover": "assets/images/Projects/Web Development/Cat In A Box.png",
+    "images": [
+      "assets/images/Projects/Web Development/Cat In A Box.png"
+    ]
+  },
+  {
+    "slug": "kinetix",
+    "name": "Kinetix",
+    "category": "Experiments",
+    "cover": "assets/images/Projects/Web Development/Kinetix.png",
+    "images": [
+      "assets/images/Projects/Web Development/Kinetix.png"
+    ]
+  },
+  {
+    "slug": "locus",
+    "name": "Locus",
+    "category": "Experiments",
+    "cover": "assets/images/Projects/Web Development/Locus.png",
+    "images": [
+      "assets/images/Projects/Web Development/Locus.png"
+    ]
+  }
+]

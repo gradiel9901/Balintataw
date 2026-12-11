@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #111; overflow: hidden; width: 360px; height: 280px; display: flex; align-items: center; justify-content: center; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <video id="v" src="file:///C:/Users/JM/Documents/Passion Projects/Portfolio/assets/images/Projects/3D Dimension/Videos/Apollos Arrow.mp4" muted playsinline></video>
+  <script>
+    const v = document.getElementById('v');
+    v.addEventListener('loadedmetadata', () => {
+      v.currentTime = Math.min(2.5, v.duration * 0.5);
+    });
+    v.addEventListener('seeked', () => {
+      document.body.setAttribute('data-ready', 'true');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+  "the-apothecarys-tavern": {
+    "description": "A cozy management game where you brew potions, serve customers, and survive dynamic events.",
+    "tags": [
+      "Unity",
+      "C#",
+      "2D/3D"
+    ],
+    "role": "Lead Game Developer & Technical Artist",
+    "year": "2025",
+    "engine": "Unity 6"
+  },
+  "arcane-ale": {
+    "description": "A fantasy tavern brewing simulator blending spellcraft, resource management, and patron diplomacy.",
+    "tags": [
+      "Unity",
+      "C#",
+      "Simulation"
+    ],
+    "role": "Solo Developer & Game Designer",
+    "year": "2025",
+    "engine": "Unity"
+  },
+  "defuse-the-maze": {
+    "description": "A high-tension first-person puzzle game navigating claustrophobic labyrinth corridors under a ticking bomb timer.",
+    "tags": [
+      "Unity",
+      "C#",
+      "Puzzle/Horror"
+    ],
+    "role": "Game Developer & Level Designer",
+    "year": "2024",
+    "engine": "Unity"
+  },
+  "mask-a-raid": {
+    "description": "A stealth masquerade heist where identity disguises and social stealth are key to infiltrating high society.",
+    "tags": [
+      "Unity",
+      "C#",
+      "Stealth Action"
+    ],
+    "role": "Gameplay Programmer & Tech Artist",
+    "year": "2024",
+    "engine": "Unity"
+  },
+  "questy": {
+    "description": "An isometric adventure RPG following a quirky protagonist on dynamic quests through hand-painted dungeons.",
+    "tags": [
+      "Unity",
+      "C#",
+      "Action RPG"
+    ],
+    "role": "Lead Developer & System Architect",
+    "year": "2024",
+    "engine": "Unity"
+  },
+  "mage-eyeofthestorm": {
+    "description": "High-impact tempest spell VFX combining geometric lightning arcs, particle bursts, and dynamic screen distortion.",
+    "tags": [
+      "VFX",
+      "Shaders",
+      "HLSL / Niagara"
+    ],
+    "role": "VFX Artist & Technical Artist",
+    "year": "2025",
+    "engine": "Unity URP / HLSL"
+  },
+  "mage-flametornado": {
+    "description": "Volumetric fire vortex shader with turbulent vertex displacement and swirling embers simulation.",
+    "tags": [
+      "VFX",
+      "Shaders",
+      "Fire Simulation"
+    ],
+    "role": "VFX Artist & Technical Artist",
+    "year": "2025",
+    "engine": "Unity URP / HLSL"
+  },
+  "mage-frostvortex": {
+    "description": "Crystalline blizzard VFX utilizing icy refraction shaders, frost decals, and swirling sub-zero particles.",
+    "tags": [
+      "VFX",
+      "Shaders",
+      "Refraction"
+    ],
+    "role": "VFX Artist & Technical Artist",
+    "year": "2025",
+    "engine": "Unity URP / HLSL"
+  },
+  "cat-in-a-box": {
+    "description": "Interactive 3D web experience experimenting with playful procedural animations and responsive physics.",
+    "tags": [
+      "Web",
+      "Three.js",
+      "Interactive"
+    ],
+    "role": "Creative Technologist & Frontend Engineer",
+    "year": "2024",
+    "engine": "WebGL / TypeScript"
+  },
+  "kinetix": {
+    "description": "Kinetic typography and interactive canvas motion study exploring spring physics and user cursor magnetism.",
+    "tags": [
+      "Web",
+      "Canvas",
+      "Physics"
+    ],
+    "role": "Creative Technologist & Frontend Engineer",
+    "year": "2024",
+    "engine": "WebGL / TypeScript"
+  },
+  "locus": {
+    "description": "Experimental spatial audio-visual interface mapping ambient sound synthesis to generative WebGL nodes.",
+    "tags": [
+      "Web",
+      "WebGL",
+      "Audio-Visual"
+    ],
+    "role": "Creative Technologist & Frontend Engineer",
+    "year": "2024",
+    "engine": "WebGL / TypeScript"
+  },
+  "apollos-arrow": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "destruction": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "fallen-city": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "gemini": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "the-king": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "second-coming-of-greed": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "the-forest": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  },
+  "tree-of-life": {
+    "description": "Real-time systems project built with custom mechanics, technical artistry, and interactive game feel.",
+    "tags": [
+      "Systems",
+      "Interactive",
+      "C# / Unity"
+    ],
+    "role": "Developer & Technical Artist",
+    "year": "2024-2025",
+    "engine": "Unity / Unreal"
+  }
+}

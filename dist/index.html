@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Balintataw - Game Developer Portfolio. Building worlds, one frame at a time.">
+  <title>Balintataw | Game Developer Portfolio</title>
+  
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Caveat:wght@400;700&family=Gaegu:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <script type="module" crossorigin src="/assets/index-BaHAEEUH.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BhTClJ6y.css">
+</head>
+<body class="page-home">
+  <!-- Inline SVG Definitions (Rough dry-brush displacement filters) -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="rough">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="rough-card">
+        <feTurbulence id="card-turb" type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="2" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="ink-melt-out" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence id="ink-out-turb" type="fractalNoise" baseFrequency="0.014 0.010" numOctaves="3" seed="11" result="noise"/>
+        <feDisplacementMap id="ink-out-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+        <feGaussianBlur id="ink-out-blur" in="disp" stdDeviation="0"/>
+      </filter>
+      <filter id="ink-melt-in" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence id="ink-in-turb" type="fractalNoise" baseFrequency="0.024 0.018" numOctaves="3" seed="23" result="noise"/>
+        <feDisplacementMap id="ink-in-disp" in="SourceGraphic" in2="noise" scale="75" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+        <feGaussianBlur id="ink-in-blur" in="disp" stdDeviation="3.5"/>
+      </filter>
+      <filter id="ink-goo-filter" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="gooBlur"/>
+        <feColorMatrix in="gooBlur" mode="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          0 0 0 24 -10" result="goo"/>
+        <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Dedicated Cross-Fading Background Image Layers -->
+  <div class="bg bg-home" id="bg-home" aria-hidden="true"></div>
+  <div class="bg bg-archive" id="bg-archive" aria-hidden="true"></div>
+
+  <!-- Fullscreen Liquid Ink Tendrils Transition Canvas -->
+  <canvas id="page-paint-canvas" class="page-paint-canvas" aria-hidden="true"></canvas>
+
+  <!-- Atmospheric Treatment Overlays -->
+  <div class="overlay-wash" aria-hidden="true"></div>
+  <div class="overlay-vignette" aria-hidden="true"></div>
+  <div class="overlay-grain" aria-hidden="true"></div>
+
+  <!-- Background Audio Element -->
+  <audio id="bg-audio" loop preload="none">
+    <source src="/assets/Website%20audio-CXUitBA-.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Audio Controller Toggle (Persistent Top-Right) -->
+  <button class="audio-toggle intro-item" id="audio-toggle" type="button" aria-label="Toggle background music" title="Toggle background music" aria-pressed="false">
+    <span class="audio-icon-box" aria-hidden="true">
+      <svg class="audio-icon audio-icon-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg class="audio-icon audio-icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </span>
+    <span class="audio-text">Audio</span>
+  </button>
+
+  <!-- ======================================================================
+       VIEW 1: TITLE SCREEN (HOME)
+       ====================================================================== -->
+  <main class="viewport-canvas view-home" id="view-home">
+
+    <!-- 5.1 Breadcrumb (Top-Left) -->
+    <header class="breadcrumb-container intro-item">
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li class="breadcrumb-item"><a href="#/projects" class="breadcrumb-link">Games</a></li>
+          <li class="breadcrumb-separator" aria-hidden="true">/</li>
+          <li class="breadcrumb-item"><a href="#/projects" class="breadcrumb-link">Code</a></li>
+          <li class="breadcrumb-separator" aria-hidden="true">/</li>
+          <li class="breadcrumb-item"><a href="#/projects" class="breadcrumb-link">Ideas</a></li>
+        </ol>
+      </nav>
+      <div class="breadcrumb-underline" aria-hidden="true">
+        <picture>
+          <source srcset="/assets/underline-short-BTha88MT.webp" type="image/webp">
+          <img src="/assets/underline-short-Cbo_r5eQ.png" alt="" class="underline-img" width="1174" height="73" decoding="async">
+        </picture>
+      </div>
+    </header>
+
+    <!-- 5.2 Title & 5.3 Subtitle (Brand Header) -->
+    <header class="brand-header intro-item">
+      <div class="title-container">
+        <h1 class="title">
+          <span class="sr-only">BALINTATAW</span>
+          <picture class="title-picture">
+            <source srcset="/assets/title-balintataw-CYqsAgsC.webp" type="image/webp">
+            <img src="/assets/title-balintataw-DmVSdEs1.png" alt="BALINTATAW" class="title-img" width="1283" height="335" decoding="async">
+          </picture>
+        </h1>
+      </div>
+
+      <div class="subtitle-container">
+        <p class="subtitle">
+          <span class="sr-only">Game Developer Portfolio</span>
+          <picture class="subtitle-picture">
+            <source srcset="/assets/subtitle-game-developer-portfolio-BPoyoPDi.webp" type="image/webp">
+            <img src="/assets/subtitle-game-developer-portfolio-C0Znjm1A.png" alt="Game Developer Portfolio" class="subtitle-img" width="1144" height="188" decoding="async">
+          </picture>
+        </p>
+      </div>
+    </header>
+
+    <!-- 5.4 Main Menu (Vertical List) -->
+    <nav class="main-menu intro-item" aria-label="Main Menu">
+      <ul class="menu-list" role="menu">
+        <li class="menu-item" role="none">
+          <a href="https://gradiel.itch.io/" target="_blank" rel="noopener noreferrer" class="menu-link is-selected" role="menuitem" data-index="0" id="menu-play">
+            <span class="menu-arrow" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-arrow-CazxZoCe.webp" type="image/webp">
+                <img src="/assets/menu-arrow-CiVk1ZlQ.png" alt="" class="arrow-img" width="558" height="639" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-highlight" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-highlight-DxrjhteH.webp" type="image/webp">
+                <img src="/assets/brush-dark-SjFFo2H7.png" alt="" class="highlight-img" width="1113" height="382" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-label">Play</span>
+          </a>
+        </li>
+        <li class="menu-item" role="none">
+          <a href="#/projects" class="menu-link" role="menuitem" data-index="1" id="menu-projects">
+            <span class="menu-arrow" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-arrow-CazxZoCe.webp" type="image/webp">
+                <img src="/assets/menu-arrow-CiVk1ZlQ.png" alt="" class="arrow-img" width="558" height="639" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-highlight" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-highlight-DxrjhteH.webp" type="image/webp">
+                <img src="/assets/brush-dark-SjFFo2H7.png" alt="" class="highlight-img" width="1113" height="382" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-label">Projects</span>
+          </a>
+        </li>
+        <li class="menu-item" role="none">
+          <a href="#about" class="menu-link" role="menuitem" data-index="2" id="menu-about">
+            <span class="menu-arrow" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-arrow-CazxZoCe.webp" type="image/webp">
+                <img src="/assets/menu-arrow-CiVk1ZlQ.png" alt="" class="arrow-img" width="558" height="639" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-highlight" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-highlight-DxrjhteH.webp" type="image/webp">
+                <img src="/assets/brush-dark-SjFFo2H7.png" alt="" class="highlight-img" width="1113" height="382" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-label">About</span>
+          </a>
+        </li>
+        <li class="menu-item" role="none">
+          <a href="#contact" class="menu-link" role="menuitem" data-index="3" id="menu-contact">
+            <span class="menu-arrow" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-arrow-CazxZoCe.webp" type="image/webp">
+                <img src="/assets/menu-arrow-CiVk1ZlQ.png" alt="" class="arrow-img" width="558" height="639" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-highlight" aria-hidden="true">
+              <picture>
+                <source srcset="/assets/menu-highlight-DxrjhteH.webp" type="image/webp">
+                <img src="/assets/brush-dark-SjFFo2H7.png" alt="" class="highlight-img" width="1113" height="382" decoding="async">
+              </picture>
+            </span>
+            <span class="menu-label">Contact</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- 5.5 Tagline (Bottom-Left) -->
+    <footer class="tagline-container intro-item">
+      <p class="tagline">Building worlds, one frame at a time.</p>
+      <div class="tagline-underline" aria-hidden="true">
+        <picture>
+          <source srcset="/assets/underline-short-BTha88MT.webp" type="image/webp">
+          <img src="/assets/underline-short-Cbo_r5eQ.png" alt="" class="underline-img" width="1174" height="73" decoding="async">
+        </picture>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: THE PROJECT ARCHIVE
+       ====================================================================== -->
+  <div class="archive-container view-archive" id="view-archive" aria-label="The Project Archive">
+    
+    <!-- 4.1 Left Rail -->
+    <aside class="archive-rail">
+      <div class="rail-brand">
+        <a href="#/" class="rail-brand-link" title="Return to Title Screen">
+          <h1 class="rail-title">BALINTATAW</h1>
+          <p class="rail-subtitle">Game Developer Portfolio</p>
+        </a>
+      </div>
+
+      <nav class="rail-nav" aria-label="Archive Navigation">
+        <ul class="rail-menu" role="menu">
+          <li class="rail-item" role="none">
+            <a href="https://gradiel.itch.io/" target="_blank" rel="noopener noreferrer" class="rail-link" role="menuitem" id="rail-nav-play" title="Play on Itch.io">
+              <span class="rail-marker" aria-hidden="true">▶</span>
+              <span class="rail-label">Play</span>
+            </a>
+          </li>
+          <li class="rail-item" role="none">
+            <a href="#/projects" class="rail-link is-active" role="menuitem" id="rail-nav-projects">
+              <span class="rail-marker" aria-hidden="true">▶</span>
+              <span class="rail-label">Projects</span>
+            </a>
+          </li>
+          <li class="rail-item" role="none">
+            <a href="#about" class="rail-link" role="menuitem" id="rail-nav-about">
+              <span class="rail-marker" aria-hidden="true">▶</span>
+              <span class="rail-label">About</span>
+            </a>
+          </li>
+          <li class="rail-item" role="none">
+            <a href="#contact" class="rail-link" role="menuitem" id="rail-nav-contact">
+              <span class="rail-marker" aria-hidden="true">▶</span>
+              <span class="rail-label">Contact</span>
+            </a>
+          </li>
+          <li class="rail-item" role="none">
+            <a href="#/" class="rail-link" role="menuitem" id="rail-nav-home" title="Return to Title Screen">
+              <span class="rail-marker" aria-hidden="true">▶</span>
+              <span class="rail-label">Home</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- 4.2 Main Area -->
+    <main class="archive-main">
+      <!-- 4.2 Main Header -->
+      <header class="archive-header">
+        <div class="archive-eyebrow-wrap">
+          <h2 class="archive-eyebrow">THE PROJECT ARCHIVE</h2>
+          <svg class="archive-underline-svg" viewBox="0 0 240 10" fill="none" aria-hidden="true">
+            <path d="M 2 5 Q 60 2, 120 6 T 238 5" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="archive-intro">
+          A collection of worlds built, systems explored,<br>and ideas brought to life.
+        </p>
+      </header>
+
+      <!-- 4.3 Filter Pills -->
+      <nav class="archive-filters" aria-label="Filter Projects">
+        <ul class="filter-list" role="tablist" id="filter-pills-list">
+          <li role="presentation">
+            <button class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true" type="button">All Projects</button>
+          </li>
+          <li role="presentation">
+            <button class="filter-pill" data-filter="Games" role="tab" aria-selected="false" type="button">Games</button>
+          </li>
+          <li role="presentation">
+            <button class="filter-pill" data-filter="3D Projects" role="tab" aria-selected="false" type="button">3D Projects</button>
+          </li>
+          <li role="presentation">
+            <button class="filter-pill" data-filter="Skill VFX" role="tab" aria-selected="false" type="button">Skill VFX</button>
+          </li>
+          <li role="presentation">
+            <button class="filter-pill" data-filter="Web Development" role="tab" aria-selected="false" type="button">Web Development</button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- 4.4 & 4.5 Project Grid -->
+      <div class="archive-grid-wrap" id="archive-grid-wrap">
+        <div class="archive-grid" id="projects-grid" role="region" aria-label="Projects List">
+          <!-- Cards injected dynamically by main.js -->
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ======================================================================
+       VIEW 3: ABOUT (OPENED FIELD JOURNAL)
+       ====================================================================== -->
+  <section class="about-view view-about" id="view-about" aria-labelledby="about-heading">
+    <div class="about-scroll-container">
+      <div class="about-top-bar">
+        <button type="button" class="about-return-btn" id="about-return-btn" aria-label="Return to previous view">
+          <span class="about-return-arrow" aria-hidden="true">◀</span>
+          <span>Return</span>
+        </button>
+      </div>
+
+      <article class="about-journal" id="about-journal">
+        <div class="about-journal-inner">
+
+          <!-- Section 1: Two-Column Intro (Illustration Left, Intro Right on Desktop; Intro First on Mobile) -->
+          <header class="about-hero about-reveal-block" style="--reveal-delay: 0.04s;">
+            <figure class="about-illustration-col">
+              <div class="about-portrait-frame">
+                <img
+                  src="/assets/avatar-main-BgwZB0VT.webp"
+                  alt="Hand-painted portrait of John Mervic 'JM' Bautista wearing glasses and a dark jacket"
+                  class="about-portrait-img about-portrait-default"
+                  width="254"
+                  height="413"
+                  decoding="sync"
+                  fetchpriority="high"
+                  draggable="false"
+                >
+                <img
+                  src="/assets/avatar-hover-DJe0E_XN.webp"
+                  alt=""
+                  aria-hidden="true"
+                  class="about-portrait-img about-portrait-hover"
+                  width="254"
+                  height="413"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                >
+              </div>
+            </figure>
+
+            <div class="about-intro-col">
+              <h1 id="about-heading" class="about-heading">About Balintataw</h1>
+              <svg class="about-heading-underline" viewBox="0 0 260 10" fill="none" aria-hidden="true">
+                <path d="M 2 6 Q 68 2, 134 6 T 258 4" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+
+              <p class="about-lead">
+                <strong>I’m John Mervic “JM” Bautista, a game developer with a technical art focus.</strong>
+              </p>
+              <p class="about-body">
+                I build gameplay in Unity and Unreal Engine 5 using C# and C++, and work in Blender for 3D.
+              </p>
+              <p class="about-body">
+                I’m looking for a game development role where I can work across code and visuals.
+              </p>
+            </div>
+          </header>
+
+          <hr class="about-divider" aria-hidden="true">
+
+          <!-- Single Reading Column for Tools, Background, Recognition, Closing -->
+          <div class="about-reading-col">
+
+            <!-- Section 2: Tools -->
+            <section class="about-section about-reveal-block" style="--reveal-delay: 0.22s;" aria-labelledby="about-tools-heading">
+              <h2 id="about-tools-heading" class="about-section-heading">What I work with</h2>
+              <ul class="about-list">
+                <li><strong>Game engines:</strong> Unity, Unreal Engine 5</li>
+                <li><strong>Programming:</strong> C#, C++</li>
+                <li><strong>3D:</strong> Blender</li>
+                <li><strong>Web:</strong> HTML, CSS, JavaScript, PHP, MySQL</li>
+              </ul>
+            </section>
+
+            <!-- Section 3: Background -->
+            <section class="about-section about-reveal-block" style="--reveal-delay: 0.38s;" aria-labelledby="about-background-heading">
+              <h2 id="about-background-heading" class="about-section-heading">Where I’ve been</h2>
+              <ul class="about-list">
+                <li><strong>IT Systems Developer</strong>, House of Representatives of the Philippines (current)</li>
+                <li><strong>BS Entertainment and Multimedia Computing, Game Development</strong>, CIIT College of Arts and Technology</li>
+              </ul>
+            </section>
+
+            <!-- Section 4: Recognition (Hand-Stamped Wax Seals + Real HTML Text) -->
+            <section class="about-section about-reveal-block" style="--reveal-delay: 0.54s;" aria-labelledby="about-recognition-heading">
+              <h2 id="about-recognition-heading" class="about-section-heading">Recognition</h2>
+              <ul class="about-seals-list">
+                <li class="about-seal-item">
+                  <img
+                    src="/assets/seal-ggj-CM0gC23C.webp"
+                    alt="Crimson wax seal stamp"
+                    class="about-seal-img"
+                    width="68"
+                    height="68"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  >
+                  <span class="about-seal-text">2nd place, Global Game Jam 2026</span>
+                </li>
+                <li class="about-seal-item">
+                  <img
+                    src="/assets/seal-distinction-C9tJEwzI.webp"
+                    alt="Warm bronze wax seal stamp"
+                    class="about-seal-img"
+                    width="68"
+                    height="68"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  >
+                  <span class="about-seal-text">Three Best Works distinctions</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Section 5: Closing -->
+            <section class="about-section about-closing about-reveal-block" style="--reveal-delay: 0.70s;" aria-labelledby="about-closing-heading">
+              <h2 id="about-closing-heading" class="about-section-heading">See the work</h2>
+              <div class="about-actions">
+                <a href="#/projects" class="about-btn-primary" id="about-view-projects-btn">
+                  <span>View my projects</span>
+                  <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2016'%20width='28'%20height='16'%20fill='none'%3e%3cpath%20d='M2.5%208.2%20C%207.8%207.9,%2014.2%208.4,%2023.5%207.8%20M17.2%202.8%20C%2019.5%204.6,%2021.8%206.2,%2024.8%207.8%20C%2022.1%209.4,%2019.6%2011.2,%2017.5%2013.5'%20stroke='%234a2e1a'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%20/%3e%3c/svg%3e" alt="" class="about-btn-arrow" width="20" height="11" draggable="false">
+                </a>
+                <a href="#contact" class="about-btn-secondary" id="about-contact-btn">
+                  <span>Contact me</span>
+                </a>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 4: CONTACT (DISPATCH LETTER / FORMSPREE)
+       ====================================================================== -->
+  <section class="contact-view view-contact" id="view-contact" aria-labelledby="contact-heading">
+    <div class="contact-scroll-container">
+      <div class="about-top-bar">
+        <button type="button" class="about-return-btn" id="contact-return-btn" aria-label="Return to previous view">
+          <span class="about-return-arrow" aria-hidden="true">◀</span>
+          <span>Return</span>
+        </button>
+      </div>
+
+      <article class="contact-journal" id="contact-journal">
+        <div class="contact-journal-inner">
+          <div class="contact-layout">
+
+            <!-- Left Column: Intro, Portrait & Direct Links -->
+            <div class="contact-info-col about-reveal-block" style="--reveal-delay: 0.04s;">
+              <h1 id="contact-heading" class="about-heading">Contact Balintataw</h1>
+              <svg class="about-heading-underline" viewBox="0 0 260 10" fill="none" aria-hidden="true">
+                <path d="M 2 6 Q 68 2, 134 6 T 258 4" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+
+              <p class="about-lead">
+                <strong>Have a game project, role, or collaboration in mind?</strong>
+              </p>
+              <p class="about-body">
+                Send a note directly through this letter and I’ll get back to you as soon as I can.
+              </p>
+
+              <div class="contact-portrait-wrap">
+                <img
+                  src="/assets/avatar-hover-DJe0E_XN.webp"
+                  alt="Hand-painted portrait of JM Bautista adjusting his glasses"
+                  class="contact-portrait-img"
+                  width="254"
+                  height="413"
+                  decoding="async"
+                  draggable="false"
+                >
+              </div>
+
+              <div class="contact-direct-links">
+                <a href="https://gradiel.itch.io/" target="_blank" rel="noopener noreferrer" class="about-btn-secondary">
+                  <span>Visit my Itch.io</span>
+                </a>
+                <a href="#/projects" class="about-btn-secondary">
+                  <span>Browse projects</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Column: Formspree Contact Form -->
+            <div class="contact-form-col about-reveal-block" style="--reveal-delay: 0.24s;">
+              <form
+                id="contact-form"
+                class="contact-form"
+                action="https://formspree.io/f/mqedkdlg"
+                method="POST"
+                novalidate
+              >
+                <!-- Formspree Spam Honeypot -->
+                <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                <div class="contact-field">
+                  <label for="contact-name" class="contact-label">Your Name</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    class="contact-input"
+                    placeholder="Enter your name"
+                    autocomplete="name"
+                    required
+                  >
+                </div>
+
+                <div class="contact-field">
+                  <label for="contact-email" class="contact-label">Email Address</label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    class="contact-input"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                  >
+                </div>
+
+                <div class="contact-field">
+                  <label for="contact-subject" class="contact-label">Subject</label>
+                  <input
+                    type="text"
+                    id="contact-subject"
+                    name="subject"
+                    class="contact-input"
+                    placeholder="Game dev role, collaboration, or inquiry"
+                  >
+                </div>
+
+                <div class="contact-field">
+                  <label for="contact-message" class="contact-label">Message</label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    class="contact-input contact-textarea"
+                    rows="5"
+                    placeholder="Write your message here..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="contact-form-footer">
+                  <button type="submit" class="about-btn-primary contact-submit-btn" id="contact-submit-btn">
+                    <span id="contact-submit-text">Send Message</span>
+                    <img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2028%2016'%20width='28'%20height='16'%20fill='none'%3e%3cpath%20d='M2.5%208.2%20C%207.8%207.9,%2014.2%208.4,%2023.5%207.8%20M17.2%202.8%20C%2019.5%204.6,%2021.8%206.2,%2024.8%207.8%20C%2022.1%209.4,%2019.6%2011.2,%2017.5%2013.5'%20stroke='%234a2e1a'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%20/%3e%3c/svg%3e" alt="" class="about-btn-arrow" width="20" height="11" draggable="false">
+                  </button>
+                </div>
+
+                <div class="contact-status" id="contact-status" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 7: THE PAINTED-PAPER PROJECT MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <article class="paper" id="paper-sheet">
+      <div class="paper-bg" aria-hidden="true"></div>
+      
+      <div class="paper-content" id="modal-content">
+        <!-- Region 1: Title -->
+        <h2 id="modal-title" class="modal-title" data-reveal="1"></h2>
+        
+        <div class="modal-body-layout">
+          <!-- Left Column: Hero media & screenshot gallery -->
+          <div class="modal-left-col">
+            <!-- Region 2: Hero media / gallery -->
+            <figure class="modal-media" data-reveal="2" id="modal-media-wrap">
+            </figure>
+          </div>
+
+          <!-- Right Column: Description, metadata, tags, and action links -->
+          <div class="modal-right-col">
+            <!-- Region 3: Description -->
+            <div class="modal-desc" data-reveal="3" id="modal-desc"></div>
+
+            <!-- Region 4: Meta -->
+            <dl class="modal-meta" data-reveal="4" id="modal-meta">
+              <div class="meta-row"><dt>Role:</dt><dd id="modal-role"></dd></div>
+              <div class="meta-row"><dt>Year:</dt><dd id="modal-year"></dd></div>
+              <div class="meta-row"><dt>Engine:</dt><dd id="modal-engine"></dd></div>
+            </dl>
+
+            <!-- Region 5: Tags -->
+            <ul class="modal-tags" data-reveal="5" id="modal-tags"></ul>
+
+            <!-- Region 6: Links / Action buttons -->
+            <div class="modal-links" data-reveal="6" id="modal-links"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WebGL2 Veil Canvas -->
+      <canvas class="paper-veil" id="paper-veil" aria-hidden="true"></canvas>
+
+      <!-- Close Button -->
+      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close project details">
+        <img src="data:image/png;base64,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" alt="Close" class="close-mark-img" width="36" height="36">
+      </button>
+
+      <!-- Skip Animation Affordance -->
+      <button class="skip-reveal-btn" id="skip-reveal-btn" type="button" aria-label="Skip animation">Skip</button>
+    </article>
+  </div>
+
+  <!-- Main JavaScript File (Bundled ES Module) -->
+</body>
+</html>
