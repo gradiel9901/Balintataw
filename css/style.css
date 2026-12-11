@@ -105,9 +105,9 @@ body {
   background-repeat: no-repeat;
   z-index: 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
-  transition: transform 120ms ease-out, opacity 850ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate3d(0, 0, 0);
+  visibility: hidden;
+  transition: opacity 450ms ease, visibility 0s linear 450ms;
 }
 
 /* Home view background (Fast WebP) */
@@ -128,10 +128,14 @@ body.page-home .bg-home,
 body.page-about .bg-home,
 body.page-contact .bg-home {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 450ms ease, visibility 0s linear 0s;
 }
 
 body.page-archive .bg-archive {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 450ms ease, visibility 0s linear 0s;
 }
 
 .overlay-wash {
@@ -139,59 +143,26 @@ body.page-archive .bg-archive {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  transition: opacity 200ms ease;
 }
 
 body.page-home .overlay-wash,
 body.page-about .overlay-wash,
 body.page-contact .overlay-wash {
-  background: linear-gradient(
-    90deg,
-    rgba(246, 214, 120, 0.35) 0%,
-    rgba(246, 214, 120, 0.15) 35%,
-    rgba(246, 214, 120, 0) 60%
-  );
-  opacity: 1;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(90, 50, 20, 0.25) 100%),
+    linear-gradient(90deg, rgba(246, 214, 120, 0.35) 0%, rgba(246, 214, 120, 0.15) 35%, rgba(246, 214, 120, 0) 60%);
 }
 
 body.page-archive .overlay-wash {
-  background: rgba(246, 214, 120, 0.08);
-  opacity: 1;
+  background:
+    radial-gradient(ellipse at center, transparent 65%, rgba(60, 35, 10, 0.18) 100%),
+    rgba(246, 214, 120, 0.08);
 }
 
-.overlay-vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-body.page-home .overlay-vignette,
-body.page-about .overlay-vignette,
-body.page-contact .overlay-vignette {
-  background: radial-gradient(
-    ellipse at center,
-    transparent 55%,
-    rgba(90, 50, 20, 0.25) 100%
-  );
-}
-
-body.page-archive .overlay-vignette {
-  background: radial-gradient(
-    ellipse at center,
-    transparent 65%,
-    rgba(60, 35, 10, 0.18) 100%
-  );
-}
-
+/* Merged into .overlay-wash to eliminate extra full-screen fixed overdraw layers */
+.overlay-vignette,
 .overlay-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  mix-blend-mode: multiply;
+  display: none;
 }
 
 /* ==========================================================================
@@ -216,8 +187,7 @@ body.page-archive .overlay-vignette {
   letter-spacing: 0.05em;
   cursor: pointer;
   outline: none;
-  transition: all 150ms ease;
-  filter: url(#rough);
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .audio-toggle:hover,
@@ -355,24 +325,16 @@ body.page-transitioning .view-contact {
   pointer-events: none;
 }
 
+/* Pure CSS GPU-composited view cross-fade during transitions (zero full-screen canvas upload) */
 .view-home.is-ink-morphing,
 .view-archive.is-ink-morphing,
 .view-about.is-ink-morphing,
 .view-contact.is-ink-morphing {
-  will-change: filter, opacity, transform;
-  transition: none !important;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* Fullscreen Gooey Liquid Ink Overlay Canvas */
 .page-paint-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 900;
-  pointer-events: none;
-  display: none;
-  filter: url(#ink-goo-filter);
+  display: none !important;
 }
 
 .page-paint-canvas.is-active {
@@ -631,9 +593,7 @@ body.page-transitioning .view-contact {
   overflow-y: auto;
   scrollbar-width: none;
   pointer-events: auto;
-  background: linear-gradient(90deg, rgba(16, 9, 4, 0.6) 0%, rgba(16, 9, 4, 0.35) 75%, transparent 100%);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: linear-gradient(90deg, rgba(16, 9, 4, 0.64) 0%, rgba(16, 9, 4, 0.38) 75%, transparent 100%);
 }
 
 .archive-rail::-webkit-scrollbar {
@@ -768,7 +728,6 @@ body.page-transitioning .view-contact {
   padding: 6px 30px;
   margin-left: -6px;
   border-radius: 4px;
-  filter: drop-shadow(0 3px 6px rgba(18, 8, 3, 0.65));
 }
 
 /* 4.2 Main Area */
@@ -889,16 +848,12 @@ body.page-transitioning .view-contact {
   padding-bottom: 60px;
 }
 
-/* 4.5 Project Card (Deckled Parchment with 3 Natural Variations) */
+/* 4.5 Project Card (Deckled Parchment with 3 Natural Variations — isolated shadow layer for 60fps) */
 .project-card {
   position: relative;
   width: 100%;
   max-width: 530px;
   min-height: 215px;
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 6px 14px rgba(60, 35, 10, 0.28));
   opacity: 0.98;
   display: flex;
   align-items: center;
@@ -907,27 +862,43 @@ body.page-transitioning .view-contact {
   color: inherit;
   cursor: pointer;
   outline: none;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease, opacity 0.2s ease;
-  will-change: transform, filter;
+  contain: layout style;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
 }
 
-.project-card.card-variant-1 {
-  background-image: url('../assets/images/ui/card-parchment-1.png');
+.project-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
-.project-card.card-variant-2 {
-  background-image: url('../assets/images/ui/card-parchment-2.png');
+.project-card > * {
+  position: relative;
+  z-index: 1;
 }
 
-.project-card.card-variant-3 {
-  background-image: url('../assets/images/ui/card-parchment-3.png');
+.project-card.card-variant-1::before {
+  background-image: url('../assets/images/ui/card-parchment-1.webp');
+}
+
+.project-card.card-variant-2::before {
+  background-image: url('../assets/images/ui/card-parchment-2.webp');
+}
+
+.project-card.card-variant-3::before {
+  background-image: url('../assets/images/ui/card-parchment-3.webp');
 }
 
 .project-card:hover,
 .project-card:focus-visible {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 14px 24px rgba(60, 35, 10, 0.42));
+  transform: translate3d(0, -4px, 0);
 }
 
 .project-card:focus-visible {
@@ -966,7 +937,7 @@ body.page-transitioning .view-contact {
   opacity: 1;
 }
 
-/* Video autoplays smoothly above the thumbnail once ready, and fades out on hover to show the still image */
+/* Video fades in above the thumbnail when hovered & playing */
 .card-cover-video {
   z-index: 3;
   opacity: 0;
@@ -974,11 +945,6 @@ body.page-transitioning .view-contact {
 
 .card-cover-video.is-playing {
   opacity: 1;
-}
-
-.project-card:hover .card-cover-wrap.has-video .card-cover-video,
-.project-card:focus-visible .card-cover-wrap.has-video .card-cover-video {
-  opacity: 0;
 }
 
 .card-cover-video-badge {
@@ -1149,38 +1115,68 @@ body.page-transitioning .view-contact {
   position: relative;
   width: clamp(380px, 82vw, 1160px);
   height: clamp(520px, 80vh, 740px);
-  background-image: url('../assets/images/ui/modal-parchment-1.png');
+  transform: scale(0.94) translate3d(0, 12px, 0);
+  opacity: 0;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+}
+
+.paper-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('../assets/images/ui/modal-parchment-1.webp');
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
-  filter: drop-shadow(0 22px 50px rgba(35, 18, 5, 0.65));
-  transform: scale(0.92) translateY(14px);
-  opacity: 0;
-  overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, filter 0.25s ease;
+  pointer-events: none;
 }
 
-.paper.paper-variant-1 {
-  background-image: url('../assets/images/ui/modal-parchment-1.png');
+.paper.paper-variant-1 .paper-bg {
+  background-image: url('../assets/images/ui/modal-parchment-1.webp');
 }
 
-.paper.paper-variant-2 {
-  background-image: url('../assets/images/ui/modal-parchment-2.png');
+.paper.paper-variant-2 .paper-bg {
+  background-image: url('../assets/images/ui/modal-parchment-2.webp');
 }
 
-.paper.paper-variant-3 {
-  background-image: url('../assets/images/ui/modal-parchment-3.png');
+.paper.paper-variant-3 .paper-bg {
+  background-image: url('../assets/images/ui/modal-parchment-3.webp');
 }
 
 .modal-backdrop.is-open .paper {
-  transform: scale(1) translateY(0);
+  transform: scale(1) translate3d(0, 0, 0);
   opacity: 1;
 }
 
 .modal-backdrop.is-closing .paper {
-  transform: scale(0.94) translateY(10px);
+  transform: scale(0.95) translate3d(0, 8px, 0);
   opacity: 0;
 }
+
+/* Lightweight GPU-composited staggered modal content reveal */
+@keyframes modalRevealItem {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.paper.is-revealing [data-reveal] {
+  opacity: 0;
+  animation: modalRevealItem 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.paper.is-revealing [data-reveal="1"] { animation-delay: 0.02s; }
+.paper.is-revealing [data-reveal="2"] { animation-delay: 0.07s; }
+.paper.is-revealing [data-reveal="3"] { animation-delay: 0.12s; }
+.paper.is-revealing [data-reveal="4"] { animation-delay: 0.17s; }
+.paper.is-revealing [data-reveal="5"] { animation-delay: 0.21s; }
+.paper.is-revealing [data-reveal="6"] { animation-delay: 0.25s; }
 
 .paper-content {
   position: relative;
@@ -1632,18 +1628,25 @@ body.page-transitioning .view-contact {
   line-height: 1;
 }
 
-/* Large Opened Field Journal using our Torn Parchment Paper Container */
+/* Large Opened Field Journal using our Torn Parchment Paper Container (isolated shadow layer) */
 .about-journal {
   position: relative;
   width: 100%;
   background-color: transparent;
+  border: none;
+  padding: clamp(58px, 6.8vw, 92px) clamp(46px, 7.2vw, 96px);
+}
+
+.about-journal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background-image: url('../assets/images/ui/modal-parchment-1.webp');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
-  border: none;
-  filter: drop-shadow(0 20px 42px rgba(32, 16, 4, 0.55));
-  padding: clamp(58px, 6.8vw, 92px) clamp(46px, 7.2vw, 96px);
+  pointer-events: none;
 }
 
 .about-journal-inner {
@@ -1684,7 +1687,6 @@ body.page-transitioning .view-contact {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(58, 32, 14, 0.22));
   transition: opacity 0.22s ease;
 }
 
@@ -1916,28 +1918,28 @@ body.page-transitioning .view-contact {
   outline-offset: 4px;
 }
 
-/* Signature Motion: Short Stop-Motion Brush Reveal (< 1.2s total) */
+/* Signature Motion: Fast GPU-Composited Brush Reveal */
 @keyframes aboutBrushReveal {
   0% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0.25;
+    transform: translate3d(-12px, 6px, 0);
+    opacity: 0;
   }
   100% {
-    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
     opacity: 1;
   }
 }
 
 .about-journal.is-brush-revealing .about-reveal-block,
 .contact-journal.is-brush-revealing .about-reveal-block {
-  clip-path: inset(0 100% 0 0);
-  animation: aboutBrushReveal 0.42s steps(8, end) var(--reveal-delay, 0s) forwards;
+  opacity: 0;
+  animation: aboutBrushReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .about-journal.is-brush-revealing .about-reveal-block,
   .contact-journal.is-brush-revealing .about-reveal-block {
-    clip-path: none !important;
+    transform: none !important;
     animation: none !important;
     opacity: 1 !important;
   }
@@ -1979,13 +1981,20 @@ body.page-transitioning .view-contact {
   position: relative;
   width: 100%;
   background-color: transparent;
+  border: none;
+  padding: clamp(56px, 6.5vw, 88px) clamp(44px, 6.8vw, 92px);
+}
+
+.contact-journal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background-image: url('../assets/images/ui/modal-parchment-2.webp');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
-  border: none;
-  filter: drop-shadow(0 20px 42px rgba(32, 16, 4, 0.55));
-  padding: clamp(56px, 6.5vw, 88px) clamp(44px, 6.8vw, 92px);
+  pointer-events: none;
 }
 
 .contact-journal-inner {
@@ -2021,7 +2030,6 @@ body.page-transitioning .view-contact {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(58, 32, 14, 0.22));
 }
 
 .contact-direct-links {

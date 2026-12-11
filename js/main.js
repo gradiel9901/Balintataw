@@ -499,16 +499,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let isReturningViaButton = false;
   let journalRevealTimer = null;
   
-  // Fullscreen liquid ink content-morph transition refs
-  const pagePaintCanvas = document.getElementById('page-paint-canvas');
-  const inkOutTurb = document.getElementById('ink-out-turb');
-  const inkOutDisp = document.getElementById('ink-out-disp');
-  const inkOutBlur = document.getElementById('ink-out-blur');
-  const inkInTurb = document.getElementById('ink-in-turb');
-  const inkInDisp = document.getElementById('ink-in-disp');
-  const inkInBlur = document.getElementById('ink-in-blur');
+  // Page transition refs (pure CSS composited cross-fade — zero canvas pixel uploads)
+  const bgHome = document.getElementById('bg-home');
   let pagePaintActive = false;
-  let pagePaintAnim = null;
+  let pageTransitionTimer = null;
   let currentPageView = body.classList.contains('page-archive') ? 'archive' : 'home';
 
   const projectModal = document.getElementById('project-modal');
@@ -533,15 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastActiveElement = null;
   let homeSelectedIndex = 0;
   let audioUserInteracted = false;
-  let veilGL = null;
-  let veilAnimFrame = null;
-  let veilActive = false;
-  let veilSafetyTimer = null;
-
-  // Preload paper blank texture with crossOrigin set
-  const paperTextureImg = new Image();
-  paperTextureImg.crossOrigin = 'anonymous';
-  paperTextureImg.src = 'assets/images/ui/paper-blank.png';
+  let modalRevealTimer = null;
 
   // ==========================================================================
   // 2. AUDIO CONTROLLER
@@ -648,31 +634,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 60FPS Smooth Parallax
+  // 60FPS On-Demand Parallax (stops RAF when idle; updates bgHome directly without :root style recalc)
   let mouseTargetX = 0;
   let mouseTargetY = 0;
   let currentPx = 0;
   let currentPy = 0;
+  let parallaxRafId = null;
+
+  function updateParallax() {
+    parallaxRafId = null;
+    if (!body.classList.contains('page-home') || pagePaintActive || prefersReducedMotion.matches || !hasFinePointer.matches) {
+      return;
+    }
+
+    const dx = mouseTargetX - currentPx;
+    const dy = mouseTargetY - currentPy;
+    currentPx += dx * 0.14;
+    currentPy += dy * 0.14;
+
+    if (bgHome) {
+      bgHome.style.transform = `translate3d(${currentPx.toFixed(2)}px, ${currentPy.toFixed(2)}px, 0)`;
+    }
+
+    if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
+      parallaxRafId = requestAnimationFrame(updateParallax);
+    }
+  }
 
   window.addEventListener('mousemove', (e) => {
-    if (!body.classList.contains('page-home')) return;
+    if (!body.classList.contains('page-home') || pagePaintActive) return;
     if (prefersReducedMotion.matches || !hasFinePointer.matches) return;
     const nx = (e.clientX / window.innerWidth) - 0.5;
     const ny = (e.clientY / window.innerHeight) - 0.5;
     mouseTargetX = nx * 14;
     mouseTargetY = ny * 10;
-  });
-
-  function updateParallax() {
-    if (body.classList.contains('page-home') && !prefersReducedMotion.matches && hasFinePointer.matches) {
-      currentPx += (mouseTargetX - currentPx) * 0.12;
-      currentPy += (mouseTargetY - currentPy) * 0.12;
-      document.documentElement.style.setProperty('--px', `${currentPx.toFixed(2)}px`);
-      document.documentElement.style.setProperty('--py', `${currentPy.toFixed(2)}px`);
+    if (!parallaxRafId) {
+      parallaxRafId = requestAnimationFrame(updateParallax);
     }
-    requestAnimationFrame(updateParallax);
-  }
-  requestAnimationFrame(updateParallax);
+  }, { passive: true });
 
   // ==========================================================================
   // 4. ROUTER & VIEW SWITCHER
@@ -717,299 +716,66 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1180);
   }
 
-  function collectContentAnchors(viewEl, w, h) {
-    const anchors = [];
-    if (!viewEl) return anchors;
-
-    let selectors = '.title-container, .subtitle-container, .menu-link, .breadcrumb-container, .tagline-container';
-    if (viewEl === archiveView) {
-      selectors = '.rail-title, .rail-subtitle, .rail-link, .archive-eyebrow, .archive-intro, .filter-pill, .project-card';
-    } else if (viewEl === aboutView) {
-      selectors = '.about-return-btn, .about-portrait-frame, .about-heading, .about-lead, .about-section-heading, .about-seal-item, .about-btn-primary';
-    } else if (viewEl === contactView) {
-      selectors = '.about-return-btn, .about-heading, .contact-portrait-wrap, .contact-field, .contact-submit-btn';
-    }
-
-    const els = Array.from(viewEl.querySelectorAll(selectors));
-    for (const el of els) {
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      if (r.bottom < 0 || r.top > h || r.right < 0 || r.left > w) continue;
-      anchors.push({
-        x: r.left,
-        y: r.top,
-        w: r.width,
-        h: r.height
-      });
-    }
-    return anchors;
-  }
-
   function resetInkMorphStyles() {
-    if (inkOutDisp) inkOutDisp.setAttribute('scale', '0');
-    if (inkOutBlur) inkOutBlur.setAttribute('stdDeviation', '0');
-    if (inkOutTurb) inkOutTurb.setAttribute('baseFrequency', '0.014 0.010');
-
-    if (inkInDisp) inkInDisp.setAttribute('scale', '0');
-    if (inkInBlur) inkInBlur.setAttribute('stdDeviation', '0');
-    if (inkInTurb) inkInTurb.setAttribute('baseFrequency', '0.014 0.010');
-
-    body.classList.remove('is-morphing-views');
+    body.classList.remove('is-morphing-views', 'page-transitioning');
     [homeView, archiveView, aboutView, contactView].forEach(v => {
       if (!v) return;
       v.classList.remove('is-ink-morphing');
-      v.style.filter = '';
       v.style.opacity = '';
       v.style.transform = '';
     });
   }
 
   function startPagePaintTransition(fromView, targetView, onMidpoint, onComplete) {
-    if (prefersReducedMotion.matches || !pagePaintCanvas) {
+    if (prefersReducedMotion.matches) {
       if (onMidpoint) onMidpoint();
       if (onComplete) onComplete();
       return;
     }
 
-    if (pagePaintAnim) {
-      cancelAnimationFrame(pagePaintAnim);
-      pagePaintAnim = null;
+    if (pageTransitionTimer) {
+      clearTimeout(pageTransitionTimer);
+      pageTransitionTimer = null;
     }
+    pauseAllCardVideos();
     resetInkMorphStyles();
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    pagePaintCanvas.width = Math.floor(w * dpr);
-    pagePaintCanvas.height = Math.floor(h * dpr);
-    pagePaintCanvas.style.width = w + 'px';
-    pagePaintCanvas.style.height = h + 'px';
-
-    const ctx = pagePaintCanvas.getContext('2d');
     const outgoingView = getViewElement(fromView);
     const incomingView = getViewElement(targetView);
 
-    // Mount both views simultaneously so we can measure BOTH outgoing and incoming elements
-    // and smoothly morph the liquid ink directly from old content into new content
+    pagePaintActive = true;
     body.classList.add('is-morphing-views', 'page-transitioning');
+
     if (outgoingView) {
       outgoingView.classList.add('is-ink-morphing');
       outgoingView.style.opacity = '1';
+      outgoingView.style.transform = 'scale3d(1, 1, 1)';
     }
     if (incomingView) {
       incomingView.classList.add('is-ink-morphing');
       incomingView.style.opacity = '0';
+      incomingView.style.transform = 'scale3d(1.012, 1.012, 1)';
     }
 
-    // Force layout read of both views' real content bounding boxes
-    const sourceAnchors = collectContentAnchors(outgoingView, w, h);
-    const destAnchors = collectContentAnchors(incomingView, w, h);
-    const fallbackRect = { x: w * 0.14, y: h * 0.22, w: w * 0.55, h: h * 0.48 };
-
-    // Spawn viscous gooey liquid-ink globules directly on outgoing elements,
-    // each mapped directly to an incoming element on the destination page
-    const globuleCount = 88;
-    const inkColors = ['#1b0d06', '#281409', '#381e0e', '#211007'];
-    const globules = [];
-
-    for (let i = 0; i < globuleCount; i++) {
-      const src = sourceAnchors.length > 0
-        ? sourceAnchors[i % sourceAnchors.length]
-        : fallbackRect;
-      const dst = destAnchors.length > 0
-        ? destAnchors[i % destAnchors.length]
-        : fallbackRect;
-
-      // Distribute points across the text/card shapes
-      const sx = src.x + (0.08 + Math.random() * 0.84) * src.w;
-      const sy = src.y + (0.12 + Math.random() * 0.76) * src.h;
-      const tx = dst.x + (0.08 + Math.random() * 0.84) * dst.w;
-      const ty = dst.y + (0.12 + Math.random() * 0.76) * dst.h;
-
-      // Fluid swirling control points so ink flows in organic liquid rivers
-      const midX = (sx + tx) * 0.5;
-      const midY = (sy + ty) * 0.5;
-      const spreadX = (Math.random() - 0.5) * 240;
-      const spreadY = (Math.random() - 0.5) * 200;
-
-      globules.push({
-        sx,
-        sy,
-        tx,
-        ty,
-        cx1: sx + (midX - sx) * 0.5 + spreadX * 0.65,
-        cy1: sy + (midY - sy) * 0.5 + spreadY * 0.65,
-        cx2: tx + (midX - tx) * 0.5 - spreadX * 0.55,
-        cy2: ty + (midY - ty) * 0.5 + spreadY * 0.55,
-        // Staggered flow timing so ink pulls off organically and arrives into new letters
-        flowStart: 0.16 + Math.random() * 0.14,
-        flowEnd: 0.66 + Math.random() * 0.16,
-        radius: 11 + Math.random() * 16,
-        color: inkColors[i % inkColors.length],
-        swirlPhase: Math.random() * Math.PI * 2,
-        swirlAmp: 8 + Math.random() * 16
-      });
-    }
-
-    pagePaintCanvas.classList.add('is-active');
-    const seed = Math.floor(Math.random() * 80) + 1;
-    if (inkOutTurb) inkOutTurb.setAttribute('seed', String(seed));
-    if (inkInTurb) inkInTurb.setAttribute('seed', String(seed + 17));
-
-    pagePaintActive = true;
-    const startTime = performance.now();
-    const totalDuration = 1350; // 1.35s fluid storybook transformation
-    let bgSwitched = false;
-
-    function easeInOutCubic(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-
-    function bezierPoint(g, t) {
-      const u = 1 - t;
-      const tt = t * t;
-      const uu = u * u;
-      const uuu = uu * u;
-      const ttt = tt * t;
-      const x = uuu * g.sx + 3 * uu * t * g.cx1 + 3 * u * tt * g.cx2 + ttt * g.tx;
-      const y = uuu * g.sy + 3 * uu * t * g.cy1 + 3 * u * tt * g.cy2 + ttt * g.ty;
-      const wave = Math.sin(t * Math.PI * 2.5 + g.swirlPhase) * g.swirlAmp * Math.sin(t * Math.PI);
-      return { x: x + wave * 0.55, y: y + wave };
-    }
-
-    function renderInkMorph(now) {
-      if (!pagePaintActive) return;
-      const progress = Math.min(1.0, (now - startTime) / totalDuration);
-
-      // Switch page class at 0.38 so backgrounds cross-fade smoothly while ink is in motion
-      if (!bgSwitched && progress >= 0.38) {
-        bgSwitched = true;
-        if (onMidpoint) onMidpoint();
-      }
-
-      // 1. OUTGOING PAGE: Melts into dark liquid ink (0.00 -> 0.50)
+    // Trigger pure CSS composited cross-fade on next frame (zero per-frame JS or canvas blits)
+    requestAnimationFrame(() => {
+      if (onMidpoint) onMidpoint();
       if (outgoingView) {
-        if (progress < 0.52) {
-          const tOut = Math.min(1.0, progress / 0.48);
-          const eOut = easeInOutCubic(tOut);
-          const scaleOut = Math.pow(tOut, 1.45) * 82.0;
-          const blurOut = Math.pow(tOut, 1.65) * 4.2;
-          const fx = (0.013 + eOut * 0.013).toFixed(4);
-          const fy = (0.010 + eOut * 0.011).toFixed(4);
-
-          if (inkOutDisp) inkOutDisp.setAttribute('scale', scaleOut.toFixed(2));
-          if (inkOutBlur) inkOutBlur.setAttribute('stdDeviation', blurOut.toFixed(2));
-          if (inkOutTurb) inkOutTurb.setAttribute('baseFrequency', `${fx} ${fy}`);
-
-          // Turn outgoing content into dark wet ink before fading into the gooey ink blobs
-          const bright = 1.0 - eOut * 0.76;
-          const sepia = eOut * 0.9;
-          const contrast = 1.0 + eOut * 0.75;
-          const opOut = progress < 0.28 ? 1.0 : Math.max(0, 1.0 - (progress - 0.28) / 0.22);
-
-          outgoingView.style.filter = `url(#ink-melt-out) brightness(${bright.toFixed(2)}) sepia(${sepia.toFixed(2)}) contrast(${contrast.toFixed(2)})`;
-          outgoingView.style.opacity = opOut.toFixed(3);
-          outgoingView.style.transform = `scale(${(1 - eOut * 0.012).toFixed(4)})`;
-        } else {
-          outgoingView.style.opacity = '0';
-        }
+        outgoingView.style.opacity = '0';
+        outgoingView.style.transform = 'scale3d(0.988, 0.988, 1)';
       }
-
-      // 2. INCOMING PAGE: Materializes directly out of the arriving dark liquid ink (0.44 -> 1.00)
       if (incomingView) {
-        if (progress > 0.44) {
-          const tIn = Math.min(1.0, (progress - 0.44) / 0.56);
-          const eIn = 1.0 - Math.pow(1.0 - tIn, 2.7);
-          const inv = 1.0 - eIn;
-
-          const scaleIn = Math.pow(inv, 1.35) * 82.0;
-          const blurIn = Math.pow(inv, 1.6) * 4.2;
-          const fx = (0.026 - eIn * 0.013).toFixed(4);
-          const fy = (0.021 - eIn * 0.011).toFixed(4);
-
-          if (inkInDisp) inkInDisp.setAttribute('scale', scaleIn.toFixed(2));
-          if (inkInBlur) inkInBlur.setAttribute('stdDeviation', blurIn.toFixed(2));
-          if (inkInTurb) inkInTurb.setAttribute('baseFrequency', `${fx} ${fy}`);
-
-          // Fade in while still dark wet liquid ink, then bloom into true sharp colors
-          const bright = 0.24 + eIn * 0.76;
-          const sepia = inv * 0.9;
-          const contrast = 1.0 + inv * 0.75;
-          const opIn = Math.min(1.0, (progress - 0.44) / 0.22);
-
-          incomingView.style.filter = `url(#ink-melt-in) brightness(${bright.toFixed(2)}) sepia(${sepia.toFixed(2)}) contrast(${contrast.toFixed(2)})`;
-          incomingView.style.opacity = opIn.toFixed(3);
-          incomingView.style.transform = `scale(${(1 + inv * 0.012).toFixed(4)})`;
-        } else {
-          incomingView.style.opacity = '0';
-        }
+        incomingView.style.opacity = '1';
+        incomingView.style.transform = 'scale3d(1, 1, 1)';
       }
+    });
 
-      // 3. GOOEY LIQUID INK LAYER: Swells out of outgoing letters, flows & fuses into incoming letters
-      if (ctx) {
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-
-        // Global envelope: swell in as old page melts (0.06->0.26), hold while flowing, absorb into new page (0.68->0.94)
-        let sizeEnv = 0;
-        if (progress < 0.06) {
-          sizeEnv = 0;
-        } else if (progress < 0.28) {
-          sizeEnv = easeInOutCubic((progress - 0.06) / 0.22);
-        } else if (progress < 0.66) {
-          sizeEnv = 1.0;
-        } else if (progress < 0.95) {
-          sizeEnv = 1.0 - easeInOutCubic((progress - 0.66) / 0.29);
-        }
-
-        if (sizeEnv > 0.01) {
-          for (let i = 0; i < globules.length; i++) {
-            const g = globules[i];
-            const rawFlow = Math.max(0, Math.min(1.0, (progress - g.flowStart) / (g.flowEnd - g.flowStart)));
-            const flowT = easeInOutCubic(rawFlow);
-
-            const pos = bezierPoint(g, flowT);
-            const r = g.radius * sizeEnv;
-
-            // Draw trailing liquid drops so the #ink-goo-filter fuses them into stretching liquid tendrils
-            if (rawFlow > 0.02 && rawFlow < 0.98) {
-              const tail1 = bezierPoint(g, Math.max(0, flowT - 0.07));
-              const tail2 = bezierPoint(g, Math.max(0, flowT - 0.14));
-              ctx.fillStyle = g.color;
-
-              ctx.beginPath();
-              ctx.arc(tail2.x, tail2.y, r * 0.52, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.beginPath();
-              ctx.arc(tail1.x, tail1.y, r * 0.78, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            ctx.fillStyle = g.color;
-            ctx.beginPath();
-            ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        ctx.restore();
-      }
-
-      if (progress < 1.0) {
-        pagePaintAnim = requestAnimationFrame(renderInkMorph);
-      } else {
-        pagePaintActive = false;
-        resetInkMorphStyles();
-        if (ctx) ctx.clearRect(0, 0, pagePaintCanvas.width, pagePaintCanvas.height);
-        pagePaintCanvas.classList.remove('is-active');
-        body.classList.remove('page-transitioning');
-        if (onComplete) onComplete();
-      }
-    }
-
-    pagePaintAnim = requestAnimationFrame(renderInkMorph);
+    pageTransitionTimer = setTimeout(() => {
+      pageTransitionTimer = null;
+      pagePaintActive = false;
+      resetInkMorphStyles();
+      if (onComplete) onComplete();
+    }, 340);
   }
 
   function getViewHash(viewName) {
@@ -1050,6 +816,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.classList.remove('page-archive', 'page-about', 'page-contact');
         body.classList.add('page-home');
         currentPageView = 'home';
+        pauseAllCardVideos();
         closeModals(false);
         selectHomeMenuItem(homeSelectedIndex, false);
         return;
@@ -1078,6 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         closeModals(false);
+        resumeVisibleCardVideos();
         return;
       }
 
@@ -1085,6 +853,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.classList.remove('page-home', 'page-archive', 'page-contact');
         body.classList.add('page-about');
         currentPageView = 'about';
+        pauseAllCardVideos();
         closeModals(false);
         if (aboutView) aboutView.scrollTop = 0;
         return;
@@ -1094,6 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.classList.remove('page-home', 'page-archive', 'page-about');
         body.classList.add('page-contact');
         currentPageView = 'contact';
+        pauseAllCardVideos();
         closeModals(false);
         if (contactView) contactView.scrollTop = 0;
         return;
@@ -1298,45 +1068,46 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${imgHtml}${fallbackHtml}`;
   }
 
-  // Lazy-play visible card videos so thumbnails show instantly and videos smoothly autoplay when in view
-  let cardVideoObserver = null;
+  // Hover-only card video previews: zero background MP4 decoding while scrolling or transitioning
+  function pauseAllCardVideos() {
+    if (!projectsGrid) return;
+    projectsGrid.querySelectorAll('.card-cover-video').forEach(v => {
+      if (!v.paused) v.pause();
+      v.classList.remove('is-playing');
+    });
+  }
+
+  function resumeVisibleCardVideos() {
+    // No-op: card videos only play on explicit hover so Archive scrolling stays 60fps
+  }
+
   function observeCardVideos() {
-    if (cardVideoObserver) {
-      cardVideoObserver.disconnect();
-    }
-    const videos = Array.from(projectsGrid.querySelectorAll('.card-cover-video'));
-    if (videos.length === 0) return;
+    const cards = Array.from(projectsGrid.querySelectorAll('.project-card'));
+    cards.forEach(card => {
+      const vid = card.querySelector('.card-cover-video');
+      if (!vid || vid.dataset.hoverBound) return;
+      vid.dataset.hoverBound = '1';
 
-    const startVideo = (vid) => {
-      if (!vid.src && vid.dataset.src) {
-        vid.src = vid.dataset.src;
-      }
-      if (!vid.dataset.boundPlaying) {
-        vid.dataset.boundPlaying = '1';
-        vid.addEventListener('playing', () => {
-          vid.classList.add('is-playing');
-        });
-      }
-      const p = vid.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    };
+      card.addEventListener('mouseenter', () => {
+        if (!body.classList.contains('page-archive') || pagePaintActive) return;
+        if (!vid.src && vid.dataset.src) {
+          vid.src = vid.dataset.src;
+        }
+        if (!vid.dataset.boundPlaying) {
+          vid.dataset.boundPlaying = '1';
+          vid.addEventListener('playing', () => {
+            if (card.matches(':hover')) vid.classList.add('is-playing');
+          });
+        }
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      });
 
-    if ('IntersectionObserver' in window) {
-      cardVideoObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          const vid = entry.target;
-          if (entry.isIntersecting) {
-            startVideo(vid);
-          } else {
-            vid.pause();
-          }
-        });
-      }, { rootMargin: '120px 0px' });
-
-      videos.forEach(v => cardVideoObserver.observe(v));
-    } else {
-      videos.forEach(startVideo);
-    }
+      card.addEventListener('mouseleave', () => {
+        if (!vid.paused) vid.pause();
+        vid.classList.remove('is-playing');
+      });
+    });
   }
 
   // ==========================================================================
@@ -1567,263 +1338,41 @@ document.addEventListener('DOMContentLoaded', () => {
     projectModal.classList.remove('is-closing');
     projectModal.classList.add('is-open');
     projectModal.setAttribute('aria-hidden', 'false');
+    pauseAllCardVideos();
 
+    if (paperVeil) {
+      paperVeil.style.display = 'none';
+    }
     if (skipRevealBtn) {
-      skipRevealBtn.style.display = 'block';
+      skipRevealBtn.style.display = 'none';
     }
 
-    initVeilShader();
+    triggerModalReveal();
   }
 
-  function initVeilShader() {
-    if (prefersReducedMotion.matches) {
-      finishVeilReveal();
-      return;
+  function triggerModalReveal() {
+    if (!paperSheet) return;
+    if (modalRevealTimer) {
+      clearTimeout(modalRevealTimer);
+      modalRevealTimer = null;
     }
-
-    // Safety timeout: Veil CANNOT stay longer than 0.9s under any conditions
-    if (veilSafetyTimer) clearTimeout(veilSafetyTimer);
-    veilSafetyTimer = setTimeout(() => {
-      finishVeilReveal();
-    }, 900);
-
-    try {
-      const gl = paperVeil.getContext('webgl2', {
-        alpha: true,
-        premultipliedAlpha: true,
-        antialias: false
-      });
-
-      if (!gl) {
-        finishVeilReveal();
-        return;
-      }
-
-      veilGL = gl;
-      veilActive = true;
-      paperVeil.style.display = 'block';
-
-      const rect = paperSheet.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      paperVeil.width = (rect.width || 800) * dpr;
-      paperVeil.height = (rect.height || 600) * dpr;
-      gl.viewport(0, 0, paperVeil.width, paperVeil.height);
-
-      const vsSource = `#version 300 es
-        in vec2 aPos;
-        out vec2 vUv;
-        void main() {
-          vUv = vec2((aPos.x + 1.0) * 0.5, (1.0 - aPos.y) * 0.5);
-          gl_Position = vec4(aPos, 0.0, 1.0);
-        }
-      `;
-
-      const fsSource = `#version 300 es
-        precision highp float;
-        uniform sampler2D uPaper;
-        uniform vec2  uRes;
-        uniform float uSeed;
-        uniform float uTime;
-        uniform int   uCount;
-        uniform vec4  uRegions[8];
-        uniform float uDelay[8];
-        uniform float uDur[8];
-
-        in vec2 vUv;
-        out vec4 outColor;
-
-        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p){
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float fbm(vec2 p){
-          float v = 0.0, a = 0.5;
-          for(int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.03; a *= 0.5; }
-          return v;
-        }
-
-        void main(){
-          vec3 paper = texture(uPaper, vUv).rgb;
-          float veil = 0.0;
-          float wet  = 0.0;
-
-          for(int i = 0; i < 8; i++){
-            if(i >= uCount) break;
-            vec4 r = uRegions[i];
-            vec2 lp = (vUv - r.xy) / r.zw;
-            if(lp.x < -0.02 || lp.x > 1.02 || lp.y < -0.02 || lp.y > 1.02) continue;
-
-            float p = clamp((uTime - uDelay[i]) / uDur[i], 0.0, 1.0);
-            float streak = fbm(vec2(lp.x * 3.0, lp.y * 55.0) + uSeed * 7.13);
-            float front  = lp.x * 0.75 + (streak - 0.5) * 0.55 + fbm(lp * 6.0 + uSeed) * 0.15;
-            float reveal = smoothstep(front - 0.02, front + 0.02, p * 1.35 - 0.1);
-
-            float covered = 1.0 - reveal;
-            float edge = smoothstep(0.0, 0.05, reveal) * (1.0 - smoothstep(0.05, 0.16, reveal));
-            veil = max(veil, covered);
-            wet  = max(wet, edge * step(0.001, p) * (1.0 - step(0.999, p)));
-          }
-
-          vec3 col = mix(paper, paper * vec3(0.78, 0.68, 0.52), wet * 0.6);
-          outColor = vec4(col, max(veil, wet * 0.5));
-        }
-      `;
-
-      function compileShader(type, src) {
-        const s = gl.createShader(type);
-        gl.shaderSource(s, src);
-        gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-          throw new Error(gl.getShaderInfoLog(s));
-        }
-        return s;
-      }
-
-      const program = gl.createProgram();
-      gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
-      gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(program));
-      }
-      gl.useProgram(program);
-
-      const quadBuffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-        -1, -1,  1, -1, -1,  1,
-        -1,  1,  1, -1,  1,  1
-      ]), gl.STATIC_DRAW);
-
-      const aPos = gl.getAttribLocation(program, 'aPos');
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-      // Always initialize with 1x1 parchment color pixel so sampler is NEVER incomplete
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([242, 226, 199, 255]));
-
-      try {
-        if (paperTextureImg.complete && paperTextureImg.naturalWidth > 0) {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paperTextureImg);
-        } else {
-          paperTextureImg.onload = () => {
-            if (veilGL && texture) {
-              try {
-                veilGL.bindTexture(veilGL.TEXTURE_2D, texture);
-                veilGL.texImage2D(veilGL.TEXTURE_2D, 0, veilGL.RGBA, veilGL.RGBA, veilGL.UNSIGNED_BYTE, paperTextureImg);
-              } catch (e) {}
-            }
-          };
-        }
-      } catch (texErr) {
-        // Fallback to the 1x1 warm parchment pixel
-      }
-
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-      const revealEls = Array.from(paperSheet.querySelectorAll('[data-reveal]'));
-      const regions = [];
-      const delays = [0.0, 0.15, 0.40, 0.60, 0.70, 0.75];
-      const durs = [0.4, 0.6, 0.5, 0.4, 0.35, 0.35];
-
-      const pW = rect.width || 800;
-      const pH = rect.height || 600;
-
-      revealEls.forEach((el) => {
-        const eRect = el.getBoundingClientRect();
-        const rx = (eRect.left - rect.left) / pW;
-        const ry = (eRect.top - rect.top) / pH;
-        const rw = eRect.width / pW;
-        const rh = eRect.height / pH;
-
-        const bleedX = 14 / pW;
-        const bleedY = 10 / pH;
-        regions.push([
-          Math.max(0, rx - bleedX),
-          Math.max(0, ry - bleedY),
-          Math.min(1.0, rw + bleedX * 2),
-          Math.min(1.0, rh + bleedY * 2)
-        ]);
-      });
-
-      const uResLoc = gl.getUniformLocation(program, 'uRes');
-      const uSeedLoc = gl.getUniformLocation(program, 'uSeed');
-      const uTimeLoc = gl.getUniformLocation(program, 'uTime');
-      const uCountLoc = gl.getUniformLocation(program, 'uCount');
-      const uRegionsLoc = gl.getUniformLocation(program, 'uRegions');
-      const uDelayLoc = gl.getUniformLocation(program, 'uDelay');
-      const uDurLoc = gl.getUniformLocation(program, 'uDur');
-
-      gl.uniform2f(uResLoc, paperVeil.width, paperVeil.height);
-      gl.uniform1i(uCountLoc, regions.length);
-
-      const flatRegions = [];
-      regions.forEach(r => flatRegions.push(...r));
-      while (flatRegions.length < 32) flatRegions.push(0, 0, 0, 0);
-
-      const flatDelays = [...delays];
-      while (flatDelays.length < 8) flatDelays.push(0);
-
-      const flatDurs = [...durs];
-      while (flatDurs.length < 8) flatDurs.push(1);
-
-      gl.uniform4fv(uRegionsLoc, new Float32Array(flatRegions));
-      gl.uniform1fv(uDelayLoc, new Float32Array(flatDelays));
-      gl.uniform1fv(uDurLoc, new Float32Array(flatDurs));
-
-      const startTime = performance.now();
-
-      function renderLoop(now) {
-        if (!veilActive || !veilGL) return;
-
-        const elapsed = (now - startTime) / 1000.0;
-        const seed = ((Math.sin(elapsed * 24.0) * 43758.5453) % 1.0 + 1.0) % 1.0;
-
-        gl.uniform1f(uTimeLoc, elapsed);
-        gl.uniform1f(uSeedLoc, seed);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-        if (elapsed > 1.1) {
-          finishVeilReveal();
-          return;
-        }
-
-        veilAnimFrame = requestAnimationFrame(renderLoop);
-      }
-
-      veilAnimFrame = requestAnimationFrame(renderLoop);
-    } catch (shaderErr) {
-      console.warn('WebGL veil disabled, using smooth CSS reveal:', shaderErr);
-      finishVeilReveal();
-    }
+    paperSheet.classList.remove('is-revealing');
+    if (prefersReducedMotion.matches) return;
+    void paperSheet.offsetWidth;
+    paperSheet.classList.add('is-revealing');
+    modalRevealTimer = setTimeout(() => {
+      paperSheet.classList.remove('is-revealing');
+      modalRevealTimer = null;
+    }, 620);
   }
 
   function finishVeilReveal() {
-    veilActive = false;
-    if (veilSafetyTimer) {
-      clearTimeout(veilSafetyTimer);
-      veilSafetyTimer = null;
+    if (modalRevealTimer) {
+      clearTimeout(modalRevealTimer);
+      modalRevealTimer = null;
     }
-    if (veilAnimFrame) {
-      cancelAnimationFrame(veilAnimFrame);
-      veilAnimFrame = null;
-    }
-    if (veilGL) {
-      try {
-        veilGL.getExtension('WEBGL_lose_context')?.loseContext();
-      } catch (err) {}
-      veilGL = null;
+    if (paperSheet) {
+      paperSheet.classList.remove('is-revealing');
     }
     if (paperVeil) {
       paperVeil.style.display = 'none';
@@ -1840,20 +1389,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (paperSheet) {
-    paperSheet.addEventListener('click', () => {
-      if (veilActive) finishVeilReveal();
-    });
-  }
-
   function closeModals(updateHash = true) {
     finishVeilReveal();
+
+    // Pause any playing video inside the modal so decoding stops immediately
+    if (modalMediaWrap) {
+      modalMediaWrap.querySelectorAll('video').forEach(v => {
+        try { v.pause(); } catch (e) {}
+      });
+    }
 
     if (projectModal && projectModal.classList.contains('is-open')) {
       projectModal.classList.add('is-closing');
       setTimeout(() => {
         projectModal.classList.remove('is-open', 'is-closing');
         projectModal.setAttribute('aria-hidden', 'true');
+        resumeVisibleCardVideos();
       }, 200);
     }
 

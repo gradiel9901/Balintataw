@@ -12,43 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Caveat:wght@400;700&family=Gaegu:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
   
   <!-- Main Stylesheet -->
-  <script type="module" crossorigin src="/assets/index-BaHAEEUH.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-BhTClJ6y.css">
+  <script type="module" crossorigin src="/assets/index-D0_RqaEB.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B7ojC9OX.css">
 </head>
 <body class="page-home">
-  <!-- Inline SVG Definitions (Rough dry-brush displacement filters) -->
-  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
-    <defs>
-      <filter id="rough">
-        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <filter id="rough-card">
-        <feTurbulence id="card-turb" type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="2" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <filter id="ink-melt-out" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-        <feTurbulence id="ink-out-turb" type="fractalNoise" baseFrequency="0.014 0.010" numOctaves="3" seed="11" result="noise"/>
-        <feDisplacementMap id="ink-out-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur id="ink-out-blur" in="disp" stdDeviation="0"/>
-      </filter>
-      <filter id="ink-melt-in" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-        <feTurbulence id="ink-in-turb" type="fractalNoise" baseFrequency="0.024 0.018" numOctaves="3" seed="23" result="noise"/>
-        <feDisplacementMap id="ink-in-disp" in="SourceGraphic" in2="noise" scale="75" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur id="ink-in-blur" in="disp" stdDeviation="3.5"/>
-      </filter>
-      <filter id="ink-goo-filter" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="gooBlur"/>
-        <feColorMatrix in="gooBlur" mode="matrix" values="
-          1 0 0 0 0
-          0 1 0 0 0
-          0 0 1 0 0
-          0 0 0 24 -10" result="goo"/>
-        <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
-      </filter>
-    </defs>
-  </svg>
-
   <!-- Dedicated Cross-Fading Background Image Layers -->
   <div class="bg bg-home" id="bg-home" aria-hidden="true"></div>
   <div class="bg bg-archive" id="bg-archive" aria-hidden="true"></div>
